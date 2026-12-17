@@ -1,15 +1,13 @@
 // Derived from https://github.com/SteamGridDB/decky-steamgriddb/blob/7168307beb91c336a65899fa63c38f96f8b4624c/src/patches/contextMenuPatch.tsx
 
-import { createElement, FC } from 'react';
+import { createElement } from 'react';
 import {
   afterPatch,
-  fakeRenderComponent,
   findInReactTree,
-  findModuleByExport,
-  Export,
   MenuItem,
   Patch,
   findInTree,
+  findVar,
 } from '@decky/ui';
 import { CONTEXT_MENU_GAME_FILTER_KEY as CONTEXT_MENU_SYNC_FILTER_KEY } from "./commonDefs";
 import SyncTargetConfigPage from "../pages/syncTargetConfigPage";
@@ -136,14 +134,7 @@ const patchContextMenu = (LibraryContextMenu: any) => {
 /**
  * Game context menu component.
  */
-const LibraryContextMenu = fakeRenderComponent(
-  Object.values(
-    findModuleByExport((e: Export) => e?.toString && e.toString().includes('().LibraryContextMenu'))
-  ).find((sibling) => (
-    sibling?.toString().includes('navigator:')
-  )) as FC
-).type;
-
+const LibraryContextMenu = findVar((variable) => variable?.prototype?.AddToNewCollection && variable?.prototype?.AddToFavorites && variable?.prototype?.BuildManageSubmenu);
 
 class ContextMenuPatch extends Registeration {
   protected _register(): UnregisterFunction {

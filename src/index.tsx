@@ -22,7 +22,7 @@ export default definePlugin(() => {
   retry(() => registrations.push(ConfigCloudPage.register()), retryDelayMs);
   retry(() => registrations.push(SyncTargetConfigPage.register()), retryDelayMs);
 
-  // retry(() => registrations.push(ContextMenuPatch.register()), retryDelayMs);
+  retry(() => registrations.push(ContextMenuPatch.register()), retryDelayMs);
 
   updateRclone();
 
