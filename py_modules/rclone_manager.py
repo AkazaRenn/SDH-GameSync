@@ -2,7 +2,7 @@ from asyncio import create_subprocess_exec
 from asyncio.subprocess import Process, PIPE
 from time import sleep
 from packaging.version import Version
-import re, urllib, subprocess
+import re, urllib.request, urllib.error, subprocess, platform
 
 from common_defs import *
 from utils import *
@@ -192,7 +192,10 @@ class RcloneManager:
         """
         Downloads the latest version of rclone and replaces the current version.
         """
-        download_url = "https://downloads.rclone.org/rclone-current-linux-amd64.zip"
+        architecture = cls._get_rclone_architecture()
+        download_url = (
+            f"https://downloads.rclone.org/rclone-current-linux-{architecture}.zip"
+        )
         request = urllib.request.Request(download_url, headers=USER_AGENT)
         with urllib.request.urlopen(request, context=ssl_context) as response:
             if response.status == 200:
@@ -219,6 +222,27 @@ class RcloneManager:
                     "Failed to download the latest version. HTTP status: %d",
                     response.status,
                 )
+
+    @classmethod
+    def _get_rclone_architecture(cls, machine: str | None = None) -> str:
+        """
+        Maps the current CPU architecture to an rclone Linux release suffix.
+        """
+        machine = (machine or platform.machine()).lower()
+        if machine in ("x86_64", "amd64"):
+            return "amd64"
+        if machine == "x86" or re.fullmatch(r"i\d86", machine):
+            return "386"
+        if machine in ("aarch64", "arm64"):
+            return "arm64"
+        if machine.startswith("armv7"):
+            return "arm-v7"
+        if machine.startswith("armv6"):
+            return "arm-v6"
+        if machine.startswith("arm"):
+            return "arm"
+
+        raise RuntimeError(f"Unsupported CPU architecture for rclone: {machine}")
 
     @classmethod
     def create_cloud_destination(cls):
