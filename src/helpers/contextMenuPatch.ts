@@ -1,4 +1,4 @@
-// Derived from https://github.com/SteamGridDB/decky-steamgriddb/blob/7168307beb91c336a65899fa63c38f96f8b4624c/src/patches/contextMenuPatch.tsx
+// Derived from https://github.com/SteamGridDB/decky-steamgriddb/blob/6dc6872eb5026298755122914c56cf21d98b289f/src/patches/contextMenuPatch.tsx
 
 import { createElement } from 'react';
 import {
@@ -19,6 +19,8 @@ const spliceArtworkItem = (children: any[], appid: number) => {
   const propertiesMenuItemIdx = children.findIndex((item) =>
     findInReactTree(item, (x) => x?.onSelected && x.onSelected.toString().includes('AppProperties'))
   );
+  // Submenus (e.g. "Manage") have no "Properties...", so leave them alone.
+  if (propertiesMenuItemIdx === -1) return;
   children.splice(propertiesMenuItemIdx, 0, (
     createElement(MenuItem, {
       key: CONTEXT_MENU_SYNC_FILTER_KEY,
