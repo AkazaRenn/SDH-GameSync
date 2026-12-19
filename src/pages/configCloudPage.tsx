@@ -95,9 +95,11 @@ class ConfigCloudPage extends RoutePage {
                 onClick={() =>
                   confirmPopup("Adding Other Providers",
                     <span style={{ whiteSpace: "pre-wrap" }}>
-                      In addition to the providers listed above, others can also be configured (like Google Drive). Unfortunately, setup for them can only be done in desktop mode.<br />
+                      In addition to the provider(s) listed above, others can also be configured (like OneDrive and Google Drive). Unfortunately, setup for them can only be done in desktop mode.<br />
                       Please refer to rclone config documents (<a href="https://rclone.org/commands/rclone_config_create/">https://rclone.org/commands/rclone_config_create/</a>) for more information.<br />
-                      Use "cloud" for remote name if you are doing it.
+                      Use "<code>cloud</code>" for remote name if you are doing it.<br/>
+                      The configuration is expected to be saved to "<code>~/homebrew/settings/SDH-GameSync/rclone.conf</code>".<br/>
+                      Rclone is available at "<code>~/homebrew/data/SDH-GameSync/rclone</code>"
                     </span>
                   )}
                 icon={<ImHome />}
