@@ -1,15 +1,14 @@
-from typing import Any
 import signal
+from typing import Any
 
+import utils
 from common_defs import *
 from config import Config
 from rclone_manager import RcloneManager
 from sync_target import *
-import utils
 
 
 class Plugin:
-
     # rclone.conf Setup
 
     async def spawn(self, cloud_type: str) -> str:

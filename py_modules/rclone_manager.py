@@ -1,10 +1,14 @@
+import platform
+import re
+import subprocess
+import urllib.error
+import urllib.request
 from asyncio import create_subprocess_exec
-from asyncio.subprocess import Process, PIPE
+from asyncio.subprocess import Process
 from time import sleep
-from packaging.version import Version
-import re, urllib.request, urllib.error, subprocess, platform
 
 from common_defs import *
+from packaging.version import Version
 from utils import *
 
 
@@ -26,7 +30,7 @@ class RcloneManager:
 
         cls.kill_current_spawn()
         if is_port_in_use(RCLONE_PORT):
-            raise Exception("RCLONE_PORT_IN_USE")
+            raise RuntimeError("RCLONE_PORT_IN_USE")
 
         cls.current_spawn = await create_subprocess_exec(
             RCLONE_BIN_PATH,
@@ -40,7 +44,7 @@ class RcloneManager:
                     cloud_type,
                 ]
             ),
-            stderr=PIPE,
+            stderr=subprocess.PIPE,
         )
 
         url = await cls.get_url_from_rclone_process()
@@ -72,8 +76,12 @@ class RcloneManager:
         Returns:
         str: The URL extracted from the process output.
         """
+        process = cls.current_spawn
+        if process is None or process.stderr is None:
+            raise RuntimeError("Rclone process stderr is unavailable")
+
         for _ in range(5):
-            line = (await cls.current_spawn.stderr.readline()).decode()
+            line = (await process.stderr.readline()).decode()
             logger.debug("Rclone output: %s", line)
             if url_re_match := re.search(r"http://127.0.0.1:\d+/auth\?state=.*", line):
                 return url_re_match.group(0)
@@ -199,7 +207,8 @@ class RcloneManager:
         request = urllib.request.Request(download_url, headers=USER_AGENT)
         with urllib.request.urlopen(request, context=ssl_context) as response:
             if response.status == 200:
-                import io, zipfile
+                import io
+                import zipfile
 
                 zip_data = io.BytesIO(response.read())
                 with zipfile.ZipFile(zip_data) as zip_ref:

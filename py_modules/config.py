@@ -1,17 +1,17 @@
+import json
+from typing import Any, ClassVar
+
+from common_defs import *
+from settings import SettingsManager
+
 import decky
 
-from typing import Any
-import json
 
-from settings import SettingsManager
-from common_defs import *
-
-
-class Config():
+class Config:
     _config = SettingsManager("config", decky.DECKY_PLUGIN_SETTINGS_DIR)
-    _default_config = dict()
+    _default_config: ClassVar[dict[str, Any]] = {}
     try:
-        with PLUGIN_DEFAULT_CONFIG_PATH.open('r') as f:
+        with PLUGIN_DEFAULT_CONFIG_PATH.open("r") as f:
             _default_config.update(json.load(f))
     except Exception:
         logger.exception("Failed to load default config")
@@ -51,7 +51,7 @@ class Config():
         return value
 
     @classmethod
-    def get_config_items(cls, *keys: str)-> tuple[Any, ...]:
+    def get_config_items(cls, *keys: str) -> tuple[Any, ...]:
         """
         Retrieves multiple configuration items.
 
@@ -61,7 +61,7 @@ class Config():
         Returns:
         tuple: Requested configuration items.
         """
-        return *[cls.get_config_item(key) for key in keys],
+        return (*[cls.get_config_item(key) for key in keys],)
 
     @classmethod
     def set_config(cls, key: str, value: Any):

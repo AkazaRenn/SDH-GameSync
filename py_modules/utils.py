@@ -1,14 +1,13 @@
-import decky
-
-from pathlib import Path
-from shutil import which
-from subprocess import run, Popen, PIPE
-import os, signal
-import re
+import os
+import signal
 import socket
+from pathlib import Path
+from subprocess import PIPE, Popen
 
 from common_defs import *
 from config import Config
+
+import decky
 
 
 def is_port_in_use(port: int) -> bool:
@@ -85,7 +84,7 @@ def test_syncpath(syncpath: str) -> int:
     int: The number of files if it's a directory, -1 if it exceeds the limit, or 0 if it's a file.
     """
     if not syncpath.startswith(Config.get_config_item("sync_root")):
-        raise Exception("Selection is outside of sync root.")
+        raise ValueError("Selection is outside of sync root.")
 
     if syncpath.endswith("/**"):
         scan_single_dir = False
@@ -135,7 +134,7 @@ def get_available_filters() -> list[int]:
     Returns:
     list[int]: A list of available sync targets.
     """
-    sync_paths: list[int] = list()
+    sync_paths: list[int] = []
     for filter in PLUGIN_CONFIG_DIR.glob("*.filter"):
         if filter.stem in SYNC_FILTER_TYPE_DICT:
             sync_paths.append(SYNC_FILTER_TYPE_DICT[filter.stem])

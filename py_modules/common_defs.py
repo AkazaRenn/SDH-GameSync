@@ -1,10 +1,11 @@
-import decky
-
+import ssl
 from enum import Enum
-from packaging.version import Version
 from pathlib import Path
-from tempfile import gettempdir
-import ssl, certifi
+
+import certifi
+from packaging.version import Version
+
+import decky
 
 RCLONE_PORT = 53682
 

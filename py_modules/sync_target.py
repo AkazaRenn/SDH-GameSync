@@ -1,15 +1,14 @@
-import decky
-
-from datetime import datetime
-from asyncio.subprocess import create_subprocess_exec
-from pathlib import Path
-from shutil import rmtree
-from subprocess import list2cmdline
-from typing import Awaitable, Callable
 import logging
+from asyncio.subprocess import create_subprocess_exec
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+from pathlib import Path
+from subprocess import list2cmdline
 
 from config import *
 from utils import *
+
+import decky
 
 ONGOING_SYNCS = set()
 PLUGIN_EXCLUDE_ALL_FILTER_PATH = Path(decky.DECKY_PLUGIN_DIR) / "exclude_all.filter"
@@ -46,7 +45,7 @@ class _SyncTarget:
             logger.exception("Error during sync")
             sync_result = -1
         ONGOING_SYNCS.discard(self._id)
-        return sync_result
+        return sync_result if sync_result is not None else -1
 
     async def sync(self, winner: RcloneSyncWinner) -> int:
         """
@@ -130,7 +129,7 @@ class _SyncTarget:
             return sync_root, f"cloud:{sync_dest}"
 
     async def _rclone_execute(
-        self, winner: RcloneSyncWinner, extra_args: list[str] = []
+        self, winner: RcloneSyncWinner, extra_args: list[str] | None = None
     ) -> int:
         """
         Runs the rclone sync process.
@@ -142,6 +141,9 @@ class _SyncTarget:
         Returns:
         int: Exit code of the rclone sync process if it runs, -1 if it cannot run.
         """
+        if extra_args is None:
+            extra_args = []
+
         if self._filter_required and (not self._target_filter_file.exists()):
             logger.info(f'No filter for sync "{self._id}"')
             return 0
@@ -198,7 +200,7 @@ class _SyncTarget:
         if sync_stderr:
             logger.error(f'Sync for "{self._id}" stderr:\n{sync_stderr.decode()}')
 
-        return sync_result
+        return sync_result if sync_result is not None else -1
 
     @classmethod
     def get_shared_filter(cls) -> list[str]:
@@ -309,7 +311,9 @@ class SingleFileCopyTarget(_SyncTarget):
         """
         return await super().sync(winner)
 
-    def _get_sync_paths(self, winner: RcloneSyncWinner = RcloneSyncWinner.LOCAL) -> tuple[str, str]:
+    def _get_sync_paths(
+        self, winner: RcloneSyncWinner = RcloneSyncWinner.LOCAL
+    ) -> tuple[str, str]:
         """
         Retrieves the sync root and destination directory from the configuration.
 
@@ -342,12 +346,16 @@ class SingleFileCopyTarget(_SyncTarget):
 
 class CaptureCopyTarget(SingleFileCopyTarget):
     def __init__(self, screenshot_path: str):
-        super().__init__(screenshot_path, Config.get_config_item("capture_upload_destination"))
+        super().__init__(
+            screenshot_path, Config.get_config_item("capture_upload_destination")
+        )
 
 
 class ClipCopyTarget(SingleFileCopyTarget):
     def __init__(self, clip_path: str):
-        super().__init__(clip_path, Config.get_config_item("capture_upload_destination_video"))
+        super().__init__(
+            clip_path, Config.get_config_item("capture_upload_destination_video")
+        )
 
     async def sync(self, winner: RcloneSyncWinner = RcloneSyncWinner.LOCAL) -> int:
         """

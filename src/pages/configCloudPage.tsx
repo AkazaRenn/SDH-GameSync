@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
-import { ImOnedrive, ImDropbox, ImHome, ImGoogleDrive } from "react-icons/im";
+import { ImDropbox, ImHome } from "react-icons/im";
 import { BsGearFill, BsPatchQuestionFill } from "react-icons/bs";
 import { ButtonItem, Navigation, PanelSection, PanelSectionRow, sleep } from "@decky/ui";
 import { spawn, spawn_probe } from "../helpers/backend";
@@ -80,20 +80,11 @@ class ConfigCloudPage extends RoutePage {
           </PanelSection>
           <PanelSection>
             <small>Click one of the providers below to configure the backup destination</small>
-            <PanelSectionRow>
+            {/* <PanelSectionRow>
               <ButtonItem onClick={() => openConfig("onedrive")} icon={<ImOnedrive />} label="OneDrive">
                 <BsGearFill />
               </ButtonItem>
-            </PanelSectionRow>
-            <PanelSectionRow>
-              <ButtonItem
-                onClick={() => openConfig("drive")}
-                icon={<ImGoogleDrive />}
-                label="Google Drive (may not work if Google does not trust the Steam Browser)"
-              >
-                <BsGearFill />
-              </ButtonItem>
-            </PanelSectionRow>
+            </PanelSectionRow> */}
             <PanelSectionRow>
               <ButtonItem onClick={() => openConfig("dropbox")} icon={<ImDropbox />} label="Dropbox">
                 <BsGearFill />
@@ -104,7 +95,7 @@ class ConfigCloudPage extends RoutePage {
                 onClick={() =>
                   confirmPopup("Adding Other Providers",
                     <span style={{ whiteSpace: "pre-wrap" }}>
-                      In addition to the providers listed above, others can also be configured. Unfortunately, setup for them can only be done in desktop mode.<br />
+                      In addition to the providers listed above, others can also be configured (like Google Drive). Unfortunately, setup for them can only be done in desktop mode.<br />
                       Please refer to rclone config documents (<a href="https://rclone.org/commands/rclone_config_create/">https://rclone.org/commands/rclone_config_create/</a>) for more information.<br />
                       Use "cloud" for remote name if you are doing it.
                     </span>
