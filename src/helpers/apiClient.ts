@@ -8,28 +8,45 @@ import SyncTaskQeueue from "./syncTaskQueue";
 
 export function setupScreenshotNotification(): Unregisterable {
   return SteamClient.GameSessions.RegisterForScreenshotNotification(async (e: ScreenshotNotification) => {
-    if (Config.get("capture_upload") && e.details && e.strOperation == "written") {
-      if ((!Config.get("sync_in_offline_mode")) && window.App.m_CurrentUser.bIsOfflineMode) {
-        Logger.info("Skip uploading screenshot in offline mode");
-      } else {
-        await SyncTaskQeueue.addScreenshotSyncTask(e.unAppID.toString(), e.hScreenshot);
-      }
+    if (!Config.get("capture_upload")) {
+      return;
     }
+
+    if ((!e.details) || (e.strOperation != "written")) {
+      return;
+    }
+
+    if ((!Config.get("sync_in_offline_mode")) && window.App.m_CurrentUser.bIsOfflineMode) {
+      Logger.info("Skip uploading screenshot in offline mode");
+      return;
+    }
+
+    await SyncTaskQeueue.addScreenshotSyncTask(e.unAppID.toString(), e.hScreenshot);
   });
 }
 
 export function patchClipsMap(): Unregisterable {
   let patch = afterPatch(window.g_GRS.m_clips, "set", async (args: any[]) => {
-    if (Config.get("capture_upload") &&
-        (args != null) && (args.length > 1) &&
-        (typeof args[0] === "string") &&
-        (args[1].temporary === false)) {
-      if ((!Config.get("sync_in_offline_mode")) && window.App.m_CurrentUser.bIsOfflineMode) {
-        Logger.info("Skip uploading clip in offline mode");
-      } else {
-        await SyncTaskQeueue.addClipSyncTask(args[0]);
-      }
+    if (!Config.get("capture_upload")) {
+      return;
     }
+
+    if (args == null || args.length < 2) {
+      return;
+    }
+
+    let clipId = args[0];
+    let clipData = args[1];
+    if ((typeof clipId !== "string") || (clipData?.temporary !== false)) {
+      return;
+    }
+
+    if ((!Config.get("sync_in_offline_mode")) && window.App.m_CurrentUser.bIsOfflineMode) {
+      Logger.info("Skip uploading clip in offline mode");
+      return;
+    }
+
+    await SyncTaskQeueue.addClipSyncTask(clipId);
   });
 
   return {
